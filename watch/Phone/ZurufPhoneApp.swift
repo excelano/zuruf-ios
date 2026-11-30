@@ -106,7 +106,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
                                 didReceive response: UNNotificationResponse) async {
         let content = response.notification.request.content
         if let clipID = ClipNotification.clipID(in: content) {
-            await AppModel.shared.reply(toClip: clipID)
+            await AppModel.shared.reply(toClip: clipID, recipient: ClipNotification.replyRecipient(in: content))
         } else if let clipID = ClipNotification.reactedClipID(in: content) {
             await AppModel.shared.openConversation(ofSentClip: clipID)
         }

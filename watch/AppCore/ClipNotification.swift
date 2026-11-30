@@ -44,6 +44,17 @@ enum ClipNotification {
         id("clip_id", in: content)
     }
 
+    static func replyRecipient(in content: UNNotificationContent) -> Recipient? {
+        guard clipID(in: content) != nil else { return nil }
+        let info = content.userInfo
+        if let groupID = info["group_id"] as? String {
+            return (info["group_name"] as? String).map { .group(id: groupID, name: $0) }
+        }
+        guard let senderID = info["sender_id"] as? String,
+              let senderName = info["sender_name"] as? String else { return nil }
+        return .person(id: senderID, name: senderName)
+    }
+
     // The sent clip a reaction notification is about.
     static func reactedClipID(in content: UNNotificationContent) -> String? {
         id("reacted_clip_id", in: content)

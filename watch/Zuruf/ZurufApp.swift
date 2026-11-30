@@ -113,7 +113,7 @@ final class AppDelegate: NSObject, WKApplicationDelegate, UNUserNotificationCent
         guard let clipID = ClipNotification.clipID(in: content) else { return }
         switch response.actionIdentifier {
         case ClipNotification.replyAction:
-            await AppModel.shared.reply(toClip: clipID)
+            await AppModel.shared.reply(toClip: clipID, recipient: ClipNotification.replyRecipient(in: content))
         case UNNotificationDefaultActionIdentifier:
             await MainActor.run {
                 AppModel.shared.talkPath = []

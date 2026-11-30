@@ -181,10 +181,11 @@ final class AppModel: ObservableObject {
     }
 
     // Opens the talk screen for whoever sent a clip, ready for a reply.
-    func reply(toClip clipID: String) async {
+    func reply(toClip clipID: String, recipient: Recipient?) async {
+        showInbox = false
+        talkPath = recipient.map { [$0] } ?? []
         await refresh()
-        if let clip = clips?.received.first(where: { $0.id == clipID }) {
-            showInbox = false
+        if recipient == nil, let clip = clips?.received.first(where: { $0.id == clipID }) {
             talk(to: clip.replyRecipient)
         }
     }
