@@ -47,15 +47,27 @@ final class Recorder: NSObject, ObservableObject, AVAudioRecorderDelegate {
         recorder?.stop()
     }
 
+    func discard() {
+        guard let recorder else { return }
+        recorder.delegate = nil
+        recorder.stop()
+        recorder.deleteRecording()
+        reset()
+    }
+
+    private func reset() {
+        isRecording = false
+        startedAt = nil
+        recorder = nil
+        try? AVAudioSession.sharedInstance().setActive(false)
+    }
+
     nonisolated func audioRecorderDidFinishRecording(_ recorder: AVAudioRecorder, successfully flag: Bool) {
         let file = recorder.url
         let duration = recorder.currentTime
         Task { @MainActor in
             let elapsed = startedAt.map { Date().timeIntervalSince($0) } ?? duration
-            isRecording = false
-            startedAt = nil
-            self.recorder = nil
-            try? AVAudioSession.sharedInstance().setActive(false)
+            reset()
             if flag && elapsed >= Self.minDuration {
                 onFinish?(file)
             } else {

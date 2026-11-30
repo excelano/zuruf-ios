@@ -267,6 +267,7 @@ private struct TalkBar: View {
     @EnvironmentObject private var model: AppModel
     @StateObject private var recorder = Recorder()
     @State private var isPressed = false
+    @GestureState private var isHolding = false
     @State private var micDenied = false
     private let demoStartedAt: Date? = DemoMode.has("--demo-recording") ? Date().addingTimeInterval(-4) : nil
 
@@ -295,10 +296,22 @@ private struct TalkBar: View {
             .scaleEffect(isPressed ? 0.94 : 1)
             .gesture(
                 DragGesture(minimumDistance: 0)
-                    .onChanged { _ in press() }
+                    .updating($isHolding) { _, holding, _ in holding = true }
                     .onEnded { _ in release() }
             )
             .accessibilityLabel("Hold to talk")
+        }
+        .onChange(of: isHolding) { _, holding in
+            if holding {
+                press()
+            } else if isPressed {
+                cancel()
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
+            if isPressed {
+                cancel()
+            }
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 10)
@@ -346,6 +359,11 @@ private struct TalkBar: View {
     private func release() {
         isPressed = false
         recorder.stop()
+    }
+
+    private func cancel() {
+        isPressed = false
+        recorder.discard()
     }
 }
 

@@ -9,8 +9,10 @@ import WatchKit
 struct TalkView: View {
     let recipient: Recipient
     @EnvironmentObject private var model: AppModel
+    @Environment(\.isLuminanceReduced) private var isLuminanceReduced
     @StateObject private var recorder = Recorder()
     @State private var isPressed = false
+    @GestureState private var isHolding = false
     @State private var micDenied = false
     private let demoStartedAt: Date? = DemoMode.has("--demo-recording") ? Date().addingTimeInterval(-4) : nil
 
@@ -35,12 +37,29 @@ struct TalkView: View {
             .scaleEffect(isPressed ? 0.94 : 1)
             .gesture(
                 DragGesture(minimumDistance: 0)
-                    .onChanged { _ in press() }
+                    .updating($isHolding) { _, holding, _ in holding = true }
                     .onEnded { _ in release() }
             )
             footer
         }
         .padding(.horizontal)
+        .onChange(of: isHolding) { _, holding in
+            if holding {
+                press()
+            } else if isPressed {
+                cancel()
+            }
+        }
+        .onChange(of: isLuminanceReduced) { _, reduced in
+            if reduced && isPressed {
+                cancel()
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: WKApplication.willResignActiveNotification)) { _ in
+            if isPressed {
+                cancel()
+            }
+        }
         .onAppear {
             recorder.onFinish = { file in
                 WKInterfaceDevice.current().play(.stop)
@@ -87,5 +106,13 @@ struct TalkView: View {
     private func release() {
         isPressed = false
         recorder.stop()
+    }
+
+    private func cancel() {
+        isPressed = false
+        if recorder.isRecording {
+            recorder.discard()
+            WKInterfaceDevice.current().play(.failure)
+        }
     }
 }
