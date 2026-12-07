@@ -2,10 +2,12 @@
 # against the release being cut, so notes left from last time stop the release
 # rather than reaching the listing.
 
-version = "0.5.6"
+version = "0.5.7"
 
 [locales."en-us"]
 whats-new = """
+The microphone no longer stays on after you send a message. Before, pressing the talk button again right after letting go could leave the microphone recording, with the orange indicator showing, until Zuruf was closed, and the message you had just let go of was not sent.
+
 Replying from a notification now always answers the person who sent it. Before, Reply could leave the last conversation you had open on screen while the app checked the server, so a quick reply went to the wrong person.
 
 A message no longer goes out by accident when a sleeve or a lowered wrist interrupts the talk button. Before, the button could keep recording for a full minute and send it; now a hold that ends any way other than lifting your finger throws the recording away, on the watch and on iPhone.
