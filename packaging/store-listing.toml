@@ -13,7 +13,7 @@
 apple-review-notes = """
 Zuruf sends short voice clips between people who know each other, the way a two-way radio does. On Apple Watch a clip plays from its notification without a tap. On iPhone and iPad each person and group is a conversation, with a transcript of every clip made on the device itself. It was built to replace Walkie-Talkie, which watchOS 27 no longer includes. Zuruf is meant for unlisted distribution (Developer Support case 103002004040), and this version is set to release manually. The iPhone and iPad app works with or without a watch, so everything below can be reviewed on an iPhone or an iPad alone.
 
-Nobody can sign up. Accounts come from invite codes issued by a Zuruf server. For review we run a demo server, kept apart from our group's, where the only other account is Echo, a bot that sends every clip straight back. This record's sign-in fields hold the demo server's address (User Name) and a reusable invite code (Password).
+Nobody can sign up. Accounts come from invite codes issued by a Zuruf server. For review we run a demo server, kept apart from our group's, where the other accounts are Echo, a bot that sends every clip straight back, and Test. This record's sign-in fields hold the demo server's address (User Name) and a reusable invite code (Password).
 
 SIGNING IN
 Both apps open on a join screen with three fields. Change Server from zuruf.excelano.com, our group's server, to demo.zuruf.excelano.com. Enter the invite code and any display name, tap Join, and allow notifications, since a clip arrives as a notification. Joining on the iPhone signs a paired watch in by itself, and joining on the watch signs in the iPhone. An iPad joins on its own, like any other device.
