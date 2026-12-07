@@ -22,9 +22,21 @@ final class Recorder: NSObject, ObservableObject, AVAudioRecorderDelegate {
     }
 
     func start() throws {
+        guard recorder?.isRecording != true else { return }
         let session = AVAudioSession.sharedInstance()
         try session.setCategory(.record, mode: .default)
         try session.setActive(true)
+        do {
+            recorder = try makeRecorder()
+        } catch {
+            try? session.setActive(false)
+            throw error
+        }
+        isRecording = true
+        startedAt = Date()
+    }
+
+    private func makeRecorder() throws -> AVAudioRecorder {
         let file = FileManager.default.temporaryDirectory
             .appendingPathComponent(UUID().uuidString)
             .appendingPathExtension("m4a")
@@ -38,9 +50,7 @@ final class Recorder: NSObject, ObservableObject, AVAudioRecorderDelegate {
         guard recorder.record(forDuration: Self.maxDuration) else {
             throw NSError(domain: "Zuruf.Recorder", code: 1)
         }
-        self.recorder = recorder
-        isRecording = true
-        startedAt = Date()
+        return recorder
     }
 
     func stop() {
@@ -62,17 +72,24 @@ final class Recorder: NSObject, ObservableObject, AVAudioRecorderDelegate {
         try? AVAudioSession.sharedInstance().setActive(false)
     }
 
+    // The callback comes some 170 ms after stop(), so a new recording may have
+    // started in the meantime; only the current recorder's finish resets.
     nonisolated func audioRecorderDidFinishRecording(_ recorder: AVAudioRecorder, successfully flag: Bool) {
         let file = recorder.url
-        let duration = recorder.currentTime
         Task { @MainActor in
-            let elapsed = startedAt.map { Date().timeIntervalSince($0) } ?? duration
-            reset()
-            if flag && elapsed >= Self.minDuration {
+            if self.recorder === recorder {
+                reset()
+            }
+            if flag && Self.duration(of: file) >= Self.minDuration {
                 onFinish?(file)
             } else {
                 try? FileManager.default.removeItem(at: file)
             }
         }
+    }
+
+    private static func duration(of file: URL) -> TimeInterval {
+        guard let audio = try? AVAudioFile(forReading: file) else { return 0 }
+        return Double(audio.length) / audio.fileFormat.sampleRate
     }
 }
