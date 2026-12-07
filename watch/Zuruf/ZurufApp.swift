@@ -26,6 +26,7 @@ struct ZurufApp: App {
             .onChange(of: model.clips) { _, clips in
                 if let clips {
                     Transcripts.shared.update(for: clips)
+                    Task { await ClipNotification.withdrawSettled(clips) }
                 }
             }
             .onOpenURL { url in

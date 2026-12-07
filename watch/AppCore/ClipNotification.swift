@@ -68,6 +68,17 @@ enum ClipNotification {
         return id
     }
 
+    // Takes down the alerts of clips no longer unplayed, whether played or
+    // deleted on this device or another of the person's.
+    static func withdrawSettled(_ clips: ClipList) async {
+        let unplayed = Set(clips.received.filter { $0.playedAt == nil }.map(\.id))
+        let center = UNUserNotificationCenter.current()
+        let settled = await center.deliveredNotifications().filter { notification in
+            clipID(in: notification.request.content).map { !unplayed.contains($0) } ?? false
+        }
+        center.removeDeliveredNotifications(withIdentifiers: settled.map(\.request.identifier))
+    }
+
     // True the first time it is called for a clip, so a notification reopened
     // from Notification Center does not play again on its own.
     static func claimAutoplay(of clipID: String) -> Bool {

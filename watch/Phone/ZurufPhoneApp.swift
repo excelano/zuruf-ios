@@ -24,7 +24,7 @@ struct ZurufPhoneApp: App {
             .environmentObject(model)
             .onChange(of: model.clips) { _, clips in
                 if let clips {
-                    clipsChanged(clips)
+                    Task { await clipsChanged(clips) }
                 }
             }
             .onChange(of: model.account == nil) { _, signedOut in
@@ -41,12 +41,13 @@ struct ZurufPhoneApp: App {
     }
 }
 
-// Transcribes new clips and sets the badge to the unplayed count, whether the
-// list changed in the app or after a notification woke it.
+// Transcribes new clips, sets the badge to the unplayed count and takes down
+// settled alerts, whether the list changed in the app or after a push woke it.
 @MainActor
-private func clipsChanged(_ clips: ClipList) {
+private func clipsChanged(_ clips: ClipList) async {
     Transcripts.shared.update(for: clips)
-    UNUserNotificationCenter.current().setBadgeCount(clips.received.filter { $0.playedAt == nil }.count)
+    try? await UNUserNotificationCenter.current().setBadgeCount(clips.received.filter { $0.playedAt == nil }.count)
+    await ClipNotification.withdrawSettled(clips)
 }
 
 // Every clip's notification comes to this phone, which iOS shows here or
@@ -74,8 +75,9 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         Task { @MainActor in await AppModel.shared.apnsTokenReceived(token) }
     }
 
-    // A notification woke the app: fetch the new clip and transcribe it before
-    // iOS suspends the app again. The completion handler form, because the
+    // A push woke the app: fetch the new clip and transcribe it, or take down
+    // the alert of one played on another device, before iOS suspends the app
+    // again. The completion handler form, because the
     // async one hands the non-Sendable payload across actors.
     func application(_ application: UIApplication,
                      didReceiveRemoteNotification userInfo: [AnyHashable: Any],
@@ -88,7 +90,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     private func catchUp() async -> UIBackgroundFetchResult {
         await AppModel.shared.refresh()
         guard let clips = AppModel.shared.clips else { return .failed }
-        clipsChanged(clips)
+        await clipsChanged(clips)
         await Transcripts.shared.finish()
         return .newData
     }
