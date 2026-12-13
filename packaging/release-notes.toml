@@ -6,5 +6,5 @@ version = "0.5.8"
 
 [locales."en-us"]
 whats-new = """
-A message you play or delete on one of your devices now clears its notification from the others, so each message is dismissed once. Playing a message on your Android phone or computer takes its notification off your iPhone and watch, and the badge on the app counts down with it.
+A message you play or delete on one of your devices now clears its notification from the others, so each message is dismissed once. Playing a message on another of your devices takes its notification off your iPhone and watch, and the badge on the app counts down with it.
 """
